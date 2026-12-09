@@ -1,0 +1,24 @@
+# Raw green-screen source videos (kept locally, not tracked in Git)
+assets/raw_videos/
+
+# Build & release artifacts
+dist/
+build/
+release/
+*.spec
+
+# Python cache & logs
+__pycache__/
+*.py[cod]
+*.log
+
+# Archives & binaries
+*.zip
+*.exe
+*.apk
+
+# Debug & test files
+smoke_test*.py
+_preview_*.png
+timeline_*.png
+assets/videos/_preview_*.png

@@ -1,0 +1,62 @@
+{
+  "auto_chain_weights": {
+    "idle_float": 40,
+    "float_sway": 15,
+    "happy_tilt": 15,
+    "sing_hum": 12,
+    "bow_curtsy": 8,
+    "spirit_interact": 5,
+    "roam": 15
+  },
+  "scale_presets": {
+    "small": 200,
+    "medium": 280,
+    "large": 360
+  },
+  "default_scale": "medium",
+  "always_on_top": true,
+  "auto_chain_enabled": true,
+  "roam_enabled": true,
+  "roam_speed_px_per_sec": 68.0,
+  "roam_vertical_ratio": 0.38,
+  "roam_timings": {
+    "run_left": {
+      "start_move_sec": 1.67,
+      "accel_sec": 0.3,
+      "stop_move_sec": 2.4,
+      "decel_sec": 0.35
+    },
+    "run_right": {
+      "start_move_sec": 1.04,
+      "accel_sec": 0.3,
+      "stop_move_sec": 2.45,
+      "decel_sec": 0.35
+    }
+  },
+  "squish_enabled": true,
+  "throw_bounce_enabled": true,
+  "allow_edge_embed": false,
+  "max_edge_embed_ratio": 0.0,
+  "edge_dock_enabled": true,
+  "dock_delay_sec": 2.0,
+  "dock_tilt_deg": 45.0,
+  "dock_hover_tilt_deg": 38.0,
+  "dock_snap_margin_px": 20,
+  "dock_tucked_ratio": 0.7,
+  "dock_hover_ratio": 0.5,
+  "dock_hover_leave_delay_sec": 0.45,
+  "spring_stiffness": 260.0,
+  "spring_damping": 14.0,
+  "throw_restitution": 0.75,
+  "throw_air_drag": 1.35,
+  "throw_min_speed": 140.0,
+  "throw_max_speed": 900.0,
+  "idle_sleep_timeout_sec": 60,
+  "double_click_sing_loops": 2,
+  "auto_start_enabled": false,
+  "speech_enabled": true,
+  "click_through_enabled": false,
+  "yield_to_fullscreen": true,
+  "sound_enabled": true,
+  "sound_volume": 0.55
+}
