@@ -12,9 +12,7 @@
 
 ## ✨ 实机演示
 
-<!-- 将录制好的 GIF 放到 assets/demo.gif 后取消下方注释即可展示 -->
-<!-- <p align="center"><img src="assets/demo.gif" alt="Columbina Desktop Pet Demo" width="560" /></p> -->
-> *（预留实机展示 GIF 占位：`assets/demo.gif`）*
+<p align="center"><img src="assets/demo.gif" alt="Columbina Desktop Pet Demo" width="600" /></p>
 
 ---
 
