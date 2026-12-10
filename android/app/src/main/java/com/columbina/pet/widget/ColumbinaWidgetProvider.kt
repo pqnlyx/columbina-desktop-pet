@@ -45,12 +45,28 @@ class ColumbinaWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_TAP_POSE -> {
                 val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val current = prefs.getInt(KEY_POSE_INDEX, 0)
-                val step = Random.nextInt(1, WidgetStateResolver.RESTING_POSES.size)
-                prefs.edit().putInt(KEY_POSE_INDEX, current + step).apply()
+                val svcState = PetForegroundService.state.value
+                val isFloatingOut = svcState.isRunning && svcState.isVisible
+                if (isFloatingOut) {
+                    val currentSpirit = prefs.getInt(KEY_SPIRIT_QUOTE_INDEX, 0)
+                    prefs.edit()
+                        .putInt(KEY_SPIRIT_QUOTE_INDEX, currentSpirit + 1)
+                        .apply()
+                } else {
+                    val current = prefs.getInt(KEY_POSE_INDEX, 0)
+                    prefs.edit()
+                        .putInt(KEY_POSE_INDEX, current + 1)
+                        .putBoolean(KEY_MANUAL_TAP, true)
+                        .apply()
+                }
                 refreshAll(context)
             }
             ACTION_RELEASE_PET -> {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_MANUAL_TAP, false)
+                    .putInt(KEY_SPIRIT_QUOTE_INDEX, 0)
+                    .apply()
                 if (Settings.canDrawOverlays(context)) {
                     val serviceState = PetForegroundService.state.value
                     if (!serviceState.isRunning) {
@@ -67,6 +83,11 @@ class ColumbinaWidgetProvider : AppWidgetProvider() {
                 refreshAll(context)
             }
             ACTION_RECALL_PET -> {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_MANUAL_TAP, false)
+                    .putInt(KEY_SPIRIT_QUOTE_INDEX, 0)
+                    .apply()
                 PetForegroundService.sendAction(context, PetForegroundService.ACTION_STOP)
                 refreshAll(context)
             }
@@ -76,6 +97,8 @@ class ColumbinaWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val PREFS_NAME = "columbina_widget_prefs"
         private const val KEY_POSE_INDEX = "pose_index"
+        private const val KEY_MANUAL_TAP = "manual_tap"
+        private const val KEY_SPIRIT_QUOTE_INDEX = "spirit_quote_index"
 
         const val ACTION_TAP_POSE = "com.columbina.pet.widget.ACTION_TAP_POSE"
         const val ACTION_RELEASE_PET = "com.columbina.pet.widget.ACTION_RELEASE_PET"
@@ -103,6 +126,8 @@ class ColumbinaWidgetProvider : AppWidgetProvider() {
             val battery = readBatteryPercent(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val poseIdx = prefs.getInt(KEY_POSE_INDEX, 0)
+            val spiritQuoteIdx = prefs.getInt(KEY_SPIRIT_QUOTE_INDEX, 0)
+            val manualTap = prefs.getBoolean(KEY_MANUAL_TAP, false)
             val quotes = QuoteRepository.loadDefaultQuotes(context)
 
             val ui = WidgetStateResolver.resolve(
@@ -110,7 +135,9 @@ class ColumbinaWidgetProvider : AppWidgetProvider() {
                 hourOfDay = hour,
                 batteryPercent = battery,
                 poseIndex = poseIdx,
-                quotes = quotes
+                quotes = quotes,
+                spiritQuoteIndex = spiritQuoteIdx,
+                manualTap = manualTap
             )
 
             val views = RemoteViews(context.packageName, R.layout.widget_columbina)

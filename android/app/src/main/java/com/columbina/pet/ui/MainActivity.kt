@@ -556,6 +556,56 @@ private fun CompanionTab(
                     fontWeight = FontWeight.Medium
                 )
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MoonSurfaceAlt),
+                border = BorderStroke(1.dp, MoonBorder),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = "无法一键添加？开启方法：",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MoonTextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "• 方式 1（开启权限）：点击下方「前往应用权限」→ 权限管理 → 允许「桌面快捷方式」，再回来点一键添加",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = MoonTextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "• 方式 2（手动添加）：返回手机桌面长按空白处 → 添加小组件 → 找到「哥伦比娅桌宠」拖到桌面",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = MoonTextSecondary
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(
+                            onClick = { openAppDetailsSettings(context) }
+                        ) {
+                            Text(
+                                text = "前往应用权限",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MoonPrimary
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // 11 Semantic Actions Panel
@@ -1066,11 +1116,27 @@ private fun requestPinDesktopWidget(context: Context) {
     val provider = ComponentName(context, ColumbinaWidgetProvider::class.java)
     val pinned = manager.isRequestPinAppWidgetSupported &&
         runCatching { manager.requestPinAppWidget(provider, null, null) }.getOrDefault(false)
-    if (!pinned) {
+    if (pinned) {
+        Toast.makeText(
+            context,
+            "已发起添加请求，未弹出请看下方指引",
+            Toast.LENGTH_SHORT
+        ).show()
+    } else {
         Toast.makeText(
             context,
             "当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → 添加「哥伦比娅桌宠」",
             Toast.LENGTH_LONG
         ).show()
+    }
+}
+
+private fun openAppDetailsSettings(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.parse("package:${context.packageName}")
+    )
+    runCatching { context.startActivity(intent) }.onFailure {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }

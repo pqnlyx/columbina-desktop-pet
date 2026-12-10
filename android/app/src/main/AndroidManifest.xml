@@ -56,6 +56,9 @@
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.columbina.pet.widget.ACTION_TAP_POSE" />
+                <action android:name="com.columbina.pet.widget.ACTION_RELEASE_PET" />
+                <action android:name="com.columbina.pet.widget.ACTION_RECALL_PET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
