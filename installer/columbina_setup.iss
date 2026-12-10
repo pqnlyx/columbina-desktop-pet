@@ -1,7 +1,7 @@
-; Inno Setup Script for Columbina Desktop Pet v1.0
+; Inno Setup Script for Columbina Desktop Pet v2.0.0
 #define MyAppName "哥伦比娅桌宠"
 #define MyAppEnName "ColumbinaPet"
-#define MyAppVersion "1.0"
+#define MyAppVersion "2.0.0"
 #define MyAppExeName "ColumbinaPet.exe"
 
 [Setup]
@@ -17,12 +17,15 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\release
-OutputBaseFilename=ColumbinaPet_v1.0_Windows_Setup
+OutputBaseFilename=ColumbinaPet_v2.0_Windows_Setup
 SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
+WizardStyle=modern
+WizardImageFile=wizard_large.bmp
+WizardSmallImageFile=wizard_small.bmp
+WizardImageStretch=no
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
@@ -40,3 +43,29 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure InitializeWizard();
+begin
+  { Columbina Pearl Moonlight & Lilac Mist (BGR hex in Pascal) }
+  WizardForm.Color := $FCF0F4;
+  WizardForm.MainPanel.Color := $FFF8FA;
+  WizardForm.InnerPage.Color := $FCF0F4;
+  WizardForm.WelcomePage.Color := $FFF8FA;
+  WizardForm.FinishedPage.Color := $FFF8FA;
+  WizardForm.PageNameLabel.Font.Color := $4D263B;
+  WizardForm.PageDescriptionLabel.Font.Color := $92697D;
+  WizardForm.WelcomeLabel1.Font.Color := $4D263B;
+  WizardForm.WelcomeLabel2.Font.Color := $4D263B;
+  WizardForm.FinishedHeadingLabel.Font.Color := $4D263B;
+  WizardForm.FinishedLabel.Font.Color := $4D263B;
+end;
+
+procedure InitializeUninstallProgressForm();
+begin
+  UninstallProgressForm.Color := $FCF0F4;
+  UninstallProgressForm.MainPanel.Color := $FFF8FA;
+  UninstallProgressForm.PageNameLabel.Font.Color := $4D263B;
+  UninstallProgressForm.PageDescriptionLabel.Font.Color := $92697D;
+  UninstallProgressForm.StatusLabel.Font.Color := $4D263B;
+end;

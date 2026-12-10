@@ -53,7 +53,7 @@
   "throw_max_speed": 900.0,
   "idle_sleep_timeout_sec": 60,
   "double_click_sing_loops": 2,
-  "auto_start_enabled": false,
+  "auto_start_enabled": true,
   "speech_enabled": true,
   "click_through_enabled": false,
   "yield_to_fullscreen": true,

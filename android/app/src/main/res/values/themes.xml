@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ColumbinaPet" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F4F0FC</item>
+        <item name="android:navigationBarColor">#F4F0FC</item>
+        <item name="android:windowBackground">#F4F0FC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.ColumbinaPet.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F4F0FC</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_columbina</item>
+        <item name="postSplashScreenTheme">@style/Theme.ColumbinaPet</item>
+    </style>
+</resources>

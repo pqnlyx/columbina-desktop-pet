@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "width": 480,
+  "height": 448,
+  "fps": 20,
+  "crop_box": {
+    "x": 4,
+    "y": 4,
+    "w": 634,
+    "h": 592,
+    "src_w": 642,
+    "src_h": 600
+  },
+  "total_size_bytes": 55258304,
+  "clips": {
+    "bow_curtsy": {
+      "file": "pet/bow_curtsy.webp",
+      "frames": 118,
+      "fps": 20,
+      "duration_ms": 5900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 3862300,
+      "visible_insets": {
+        "left": 0.2625,
+        "top": 0.0692,
+        "right": 0.125,
+        "bottom": 0.0156
+      }
+    },
+    "doze_nod": {
+      "file": "pet/doze_nod.webp",
+      "frames": 158,
+      "fps": 20,
+      "duration_ms": 7900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 5092750,
+      "visible_insets": {
+        "left": 0.3125,
+        "top": 0.0692,
+        "right": 0.2375,
+        "bottom": 0.0134
+      }
+    },
+    "float_sway": {
+      "file": "pet/float_sway.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 2588488,
+      "visible_insets": {
+        "left": 0.3063,
+        "top": 0.0089,
+        "right": 0.1375,
+        "bottom": 0.0156
+      }
+    },
+    "happy_tilt": {
+      "file": "pet/happy_tilt.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 2657696,
+      "visible_insets": {
+        "left": 0.2479,
+        "top": 0.0067,
+        "right": 0.1042,
+        "bottom": 0.0134
+      }
+    },
+    "held_dangle": {
+      "file": "pet/held_dangle.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 3024236,
+      "visible_insets": {
+        "left": 0.2146,
+        "top": 0.0379,
+        "right": 0.0771,
+        "bottom": 0.0179
+      }
+    },
+    "idle_float": {
+      "file": "pet/idle_float.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 2636084,
+      "visible_insets": {
+        "left": 0.3083,
+        "top": 0.0112,
+        "right": 0.175,
+        "bottom": 0.0134
+      }
+    },
+    "run_left_enter": {
+      "file": "pet/run_left_enter.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 2644376,
+      "visible_insets": {
+        "left": 0.3208,
+        "top": 0.0268,
+        "right": 0.0312,
+        "bottom": 0.0067
+      }
+    },
+    "run_left_exit": {
+      "file": "pet/run_left_exit.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 2708076,
+      "visible_insets": {
+        "left": 0.3,
+        "top": 0.0513,
+        "right": 0.0437,
+        "bottom": 0.0134
+      }
+    },
+    "run_right_enter": {
+      "file": "pet/run_right_enter.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 2773592,
+      "visible_insets": {
+        "left": 0.1479,
+        "top": 0.029,
+        "right": 0.1854,
+        "bottom": 0.0112
+      }
+    },
+    "run_right_exit": {
+      "file": "pet/run_right_exit.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 2720070,
+      "visible_insets": {
+        "left": 0.15,
+        "top": 0.0558,
+        "right": 0.1854,
+        "bottom": 0.0112
+      }
+    },
+    "sing_hum": {
+      "file": "pet/sing_hum.webp",
+      "frames": 118,
+      "fps": 20,
+      "duration_ms": 5900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 4085844,
+      "visible_insets": {
+        "left": 0.2104,
+        "top": 0.0558,
+        "right": 0.0688,
+        "bottom": 0.0134
+      }
+    },
+    "sleep_enter": {
+      "file": "pet/sleep_enter.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 3344902,
+      "visible_insets": {
+        "left": 0.0792,
+        "top": 0.0089,
+        "right": 0.0375,
+        "bottom": 0.0179
+      }
+    },
+    "sleep_loop": {
+      "file": "pet/sleep_loop.webp",
+      "frames": 98,
+      "fps": 20,
+      "duration_ms": 4900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 4061192,
+      "visible_insets": {
+        "left": 0.1771,
+        "top": 0.0781,
+        "right": 0.0375,
+        "bottom": 0.0335
+      }
+    },
+    "sleep_wake": {
+      "file": "pet/sleep_wake.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 3181100,
+      "visible_insets": {
+        "left": 0.1521,
+        "top": 0.0446,
+        "right": 0.0292,
+        "bottom": 0.0067
+      }
+    },
+    "spirit_enter": {
+      "file": "pet/spirit_enter.webp",
+      "frames": 98,
+      "fps": 20,
+      "duration_ms": 4900,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 3597940,
+      "visible_insets": {
+        "left": 0.0083,
+        "top": 0.0692,
+        "right": 0.1125,
+        "bottom": 0.0156
+      }
+    },
+    "spirit_exit": {
+      "file": "pet/spirit_exit.webp",
+      "frames": 99,
+      "fps": 20,
+      "duration_ms": 4950,
+      "width": 480,
+      "height": 448,
+      "loop": false,
+      "size_bytes": 3560498,
+      "visible_insets": {
+        "left": 0.3521,
+        "top": 0.0647,
+        "right": 0.0063,
+        "bottom": 0.0156
+      }
+    },
+    "wave_hello": {
+      "file": "pet/wave_hello.webp",
+      "frames": 78,
+      "fps": 20,
+      "duration_ms": 3900,
+      "width": 480,
+      "height": 448,
+      "loop": true,
+      "size_bytes": 2719160,
+      "visible_insets": {
+        "left": 0.3542,
+        "top": 0.0379,
+        "right": 0.1021,
+        "bottom": 0.0179
+      }
+    }
+  }
+}

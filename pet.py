@@ -24,6 +24,7 @@ from PyQt6.QtGui import (
     QActionGroup,
     QColor,
     QCursor,
+    QDesktopServices,
     QFont,
     QFontMetrics,
     QGuiApplication,
@@ -42,6 +43,7 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QApplication,
+    QDialog,
     QFrame,
     QGraphicsDropShadowEffect,
     QGridLayout,
@@ -50,9 +52,12 @@ from PyQt6.QtWidgets import (
     QMenu,
     QPushButton,
     QSystemTrayIcon,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
+
+from version_check import APP_VERSION, ReleaseInfo, fetch_latest_release, is_newer_version
 
 try:
     from PyQt6.QtMultimedia import QSoundEffect
@@ -113,6 +118,13 @@ def resolve_icon_path() -> Path:
     if ext.exists():
         return ext
     return RESOURCE_DIR / "assets" / "icon.ico"
+
+
+def resolve_menu_frame_path() -> Path:
+    ext = APP_DIR / "assets" / "menu_frame_columbina.png"
+    if ext.exists():
+        return ext
+    return RESOURCE_DIR / "assets" / "menu_frame_columbina.png"
 
 
 def acquire_single_instance_mutex(name: str = "Local\\ColumbinaDesktopPet_SingleInstance") -> int | None:
@@ -640,6 +652,7 @@ class ColumbinaSpeechBubble(QWidget):
             None,
             Qt.WindowType.ToolTip
             | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.NoDropShadowWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
             | Qt.WindowType.WindowDoesNotAcceptFocus,
         )
@@ -817,6 +830,25 @@ class ColumbinaSpeechBubble(QWidget):
         )
 
 
+class _MenuFrameOverlay(QWidget):
+    """Click-through decorative Columbina frame painted atop ColumbinaControlPanel."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        frame_path = resolve_menu_frame_path()
+        self._pixmap = QPixmap(str(frame_path)) if frame_path.exists() else QPixmap()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802
+        if self._pixmap.isNull():
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        painter.drawPixmap(self.rect(), self._pixmap)
+
+
 class ColumbinaControlPanel(QWidget):
     """Frameless translucent Columbina-themed floating control panel."""
 
@@ -825,7 +857,9 @@ class ColumbinaControlPanel(QWidget):
     def __init__(self, pet: "ColumbinaPet") -> None:
         super().__init__(
             pet,
-            Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint,
+            Qt.WindowType.Popup
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.NoDropShadowWindowHint,
         )
         self._pet = pet
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
@@ -836,18 +870,25 @@ class ColumbinaControlPanel(QWidget):
             self.SHADOW_MARGIN, self.SHADOW_MARGIN, self.SHADOW_MARGIN, self.SHADOW_MARGIN
         )
 
+        # Outer transparent host so wings/crescent/lace form the true outermost silhouette
         self._card = QFrame(self)
-        self._card.setObjectName("ColumbinaCard")
-        shadow = QGraphicsDropShadowEffect(self._card)
-        shadow.setBlurRadius(22)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(59, 38, 77, 50))
-        self._card.setGraphicsEffect(shadow)
+        self._card.setObjectName("ColumbinaOuter")
+        outer_card_layout = QVBoxLayout(self._card)
+        outer_card_layout.setContentsMargins(14, 14, 14, 14)
+
+        self._inner_card = QFrame(self._card)
+        self._inner_card.setObjectName("ColumbinaCard")
+        shadow = QGraphicsDropShadowEffect(self._inner_card)
+        shadow.setBlurRadius(20)
+        shadow.setOffset(0, 4)
+        shadow.setColor(QColor(59, 38, 77, 45))
+        self._inner_card.setGraphicsEffect(shadow)
+        outer_card_layout.addWidget(self._inner_card)
         outer.addWidget(self._card)
 
-        root = QVBoxLayout(self._card)
-        root.setContentsMargins(14, 12, 14, 12)
-        root.setSpacing(8)
+        root = QVBoxLayout(self._inner_card)
+        root.setContentsMargins(18, 28, 18, 30)
+        root.setSpacing(7)
 
         # Header
         title = QLabel("☾ 哥伦比娅 · 少女 ✧", self._card)
@@ -967,12 +1008,33 @@ class ColumbinaControlPanel(QWidget):
 
         root.addLayout(bottom_row)
 
+        self._update_btn = QPushButton(f"检查更新 · v{APP_VERSION}", self._card)
+        self._update_btn.setObjectName("UpdateBtn")
+        self._update_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._update_btn.clicked.connect(self._on_check_update_clicked)
+        root.addWidget(self._update_btn)
+
         self._card.setStyleSheet(
             """
+            QFrame#ColumbinaOuter {
+                background-color: transparent;
+                border: none;
+            }
             QFrame#ColumbinaCard {
                 background-color: rgba(250, 248, 255, 244);
-                border: 1.5px solid #D9CCF5;
-                border-radius: 14px;
+                border: none;
+                border-radius: 16px;
+            }
+            QPushButton#UpdateBtn {
+                background-color: transparent;
+                border: none;
+                color: #7D6992;
+                font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+                font-size: 8pt;
+                padding: 2px 4px;
+            }
+            QPushButton#UpdateBtn:hover {
+                color: #B86E90;
             }
             QLabel#PanelTitle {
                 color: #3B264D;
@@ -1127,9 +1189,20 @@ class ColumbinaControlPanel(QWidget):
             btn.setChecked(key == self._pet.scale_key)
             btn.blockSignals(False)
 
+        self._frame_overlay = _MenuFrameOverlay(self._card)
+        self._frame_overlay.raise_()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if hasattr(self, "_frame_overlay"):
+            self._frame_overlay.setGeometry(self._card.rect())
+            self._frame_overlay.raise_()
+
     def popup_at(self, global_pos: QPoint) -> None:
         self.sync_from_pet()
         self.adjustSize()
+        self._frame_overlay.setGeometry(self._card.rect())
+        self._frame_overlay.raise_()
         screen = QGuiApplication.screenAt(global_pos) or QGuiApplication.primaryScreen()
         avail = screen.availableGeometry() if screen else QRect(0, 0, 1536, 816)
         m = self.SHADOW_MARGIN
@@ -1163,6 +1236,18 @@ class ColumbinaControlPanel(QWidget):
         self._pet.set_scale(scale_key)
         self.sync_from_pet()
 
+    def _on_check_update_clicked(self) -> None:
+        self.hide()
+        self._pet.check_for_updates(manual=True)
+
+    def set_update_available(self, remote_version: str | None) -> None:
+        if remote_version:
+            self._update_btn.setText(f"● 发现新版本 v{remote_version}（点击查看）")
+            self._update_btn.setStyleSheet("color: #B86E90; font-weight: bold;")
+        else:
+            self._update_btn.setText(f"检查更新 · v{APP_VERSION}")
+            self._update_btn.setStyleSheet("")
+
     def _on_edit_quotes_clicked(self) -> None:
         self.hide()
         self._pet.open_quotes_file()
@@ -1181,6 +1266,7 @@ class ColumbinaPet(QWidget):
 
     _frame_signal = pyqtSignal(QImage, int)
     _clip_finished_signal = pyqtSignal(int)
+    _update_checked_signal = pyqtSignal(object, bool, object)
 
     def __init__(self, config: dict) -> None:
         super().__init__()
@@ -1275,9 +1361,12 @@ class ColumbinaPet(QWidget):
         self._is_dragging = False
         self._suppress_next_single_click = False
 
-        # Signals from background decoder
+        # Signals from background decoder & update checker
         self._frame_signal.connect(self._on_decoded_frame, Qt.ConnectionType.QueuedConnection)
         self._clip_finished_signal.connect(self._on_clip_finished, Qt.ConnectionType.QueuedConnection)
+        self._update_checked_signal.connect(self._on_update_checked, Qt.ConnectionType.QueuedConnection)
+        self._update_check_inflight = False
+        QTimer.singleShot(1800, lambda: self.check_for_updates(manual=False))
 
         self._worker = VideoPlaybackWorker(
             on_frame=lambda img, gen: self._frame_signal.emit(img, gen),
@@ -1371,7 +1460,11 @@ class ColumbinaPet(QWidget):
         self._apply_window_flags(initial=True)
 
     def _apply_window_flags(self, initial: bool = False) -> None:
-        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
+        flags = (
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.NoDropShadowWindowHint
+            | Qt.WindowType.Tool
+        )
         if self.always_on_top:
             flags |= Qt.WindowType.WindowStaysOnTopHint
         self.setWindowFlags(flags)
@@ -1545,6 +1638,10 @@ class ColumbinaPet(QWidget):
         center_action.triggered.connect(self.center_on_screen)
         self._menu.addAction(center_action)
 
+        self._check_update_action = QAction(f"检查更新 (v{APP_VERSION})", self)
+        self._check_update_action.triggered.connect(lambda _checked=False: self.check_for_updates(manual=True))
+        self._menu.addAction(self._check_update_action)
+
         self._menu.addSeparator()
 
         quit_action = QAction("退出", self)
@@ -1569,6 +1666,105 @@ class ColumbinaPet(QWidget):
         self._tray.setContextMenu(self._menu)
         self._tray.activated.connect(self._on_tray_activated)
         self._tray.show()
+
+    def check_for_updates(self, manual: bool = False) -> None:
+        if self._update_check_inflight:
+            return
+        self._update_check_inflight = True
+
+        def _worker() -> None:
+            try:
+                info = fetch_latest_release(timeout_sec=6.0)
+                self._update_checked_signal.emit(info, manual, None)
+            except Exception as exc:
+                self._update_checked_signal.emit(None, manual, str(exc))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_update_checked(self, info: object, manual: bool, error: object) -> None:
+        self._update_check_inflight = False
+        if error is not None or not isinstance(info, ReleaseInfo):
+            if manual:
+                self.show_speech_text("检查更新失败，请检查网络后稍后再试~")
+            return
+
+        has_update = is_newer_version(APP_VERSION, info.version)
+        if has_update:
+            self._check_update_action.setText(f"● 检查更新 (发现 v{info.version})")
+            self._control_panel.set_update_available(info.version)
+            if manual:
+                self._show_update_dialog(info)
+        else:
+            self._control_panel.set_update_available(None)
+            if manual:
+                self.show_speech_text(f"当前已是最新版本（v{APP_VERSION}）~")
+
+    def _show_update_dialog(self, info: ReleaseInfo) -> None:
+        dlg = QDialog(self)
+        dlg.setWindowTitle("发现新版本 · 哥伦比娅桌宠")
+        dlg.setWindowFlags(
+            Qt.WindowType.Dialog
+            | Qt.WindowType.WindowStaysOnTopHint
+        )
+        dlg.setFixedWidth(360)
+        dlg.setStyleSheet(
+            """
+            QDialog { background-color: #FAF8FF; }
+            QLabel { color: #3B264D; font-family: "Microsoft YaHei", sans-serif; }
+            QTextEdit {
+                background-color: #F0ECFC;
+                border: 1px solid #D9CCF5;
+                border-radius: 10px;
+                color: #3B264D;
+                padding: 8px;
+                font-family: "Microsoft YaHei", sans-serif;
+            }
+            QPushButton#PrimaryBtn {
+                background-color: #9D92D8;
+                color: #FFFFFF;
+                border: none;
+                border-radius: 10px;
+                padding: 7px 14px;
+                font-weight: bold;
+            }
+            QPushButton#PrimaryBtn:hover { background-color: #8A7EC9; }
+            QPushButton#SkipBtn {
+                background-color: #FFFFFF;
+                color: #7D6992;
+                border: 1px solid #DFD5F5;
+                border-radius: 10px;
+                padding: 7px 14px;
+            }
+            """
+        )
+        layout = QVBoxLayout(dlg)
+        layout.setContentsMargins(18, 16, 18, 16)
+        layout.setSpacing(10)
+
+        header = QLabel(f"☾ 发现新版本：v{APP_VERSION} → v{info.version}", dlg)
+        header.setStyleSheet("font-size: 10.5pt; font-weight: bold;")
+        layout.addWidget(header)
+
+        notes = QTextEdit(dlg)
+        notes.setReadOnly(True)
+        notes.setPlainText(info.body)
+        notes.setFixedHeight(140)
+        layout.addWidget(notes)
+
+        btn_row = QHBoxLayout()
+        skip_btn = QPushButton("暂不更新", dlg)
+        skip_btn.setObjectName("SkipBtn")
+        skip_btn.clicked.connect(dlg.reject)
+        dl_btn = QPushButton("前往下载更新", dlg)
+        dl_btn.setObjectName("PrimaryBtn")
+        dl_btn.clicked.connect(
+            lambda: (QDesktopServices.openUrl(QUrl(info.windows_download_url)), dlg.accept())
+        )
+        btn_row.addWidget(skip_btn)
+        btn_row.addWidget(dl_btn)
+        layout.addLayout(btn_row)
+
+        dlg.exec()
 
     def _quit_app(self) -> None:
         self._stop_roaming()

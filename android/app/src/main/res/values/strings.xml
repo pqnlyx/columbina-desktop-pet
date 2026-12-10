@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">哥伦比娅桌宠</string>
+    <string name="notification_channel_name">哥伦比娅悬浮桌宠服务</string>
+    <string name="notification_channel_desc">保持哥伦比娅在桌面陪伴您的前台运行通知</string>
+    <string name="notification_title">哥伦比娅正在陪伴你</string>
+    <string name="notification_text_active">轻点桌面即可互动 · 长按可打开月光面板</string>
+    <string name="notification_text_hidden">哥伦比娅已暂时隐身</string>
+    <string name="notification_text_sleep">哥伦比娅正在弯月里打盹…</string>
+    <string name="action_hide">隐身</string>
+    <string name="action_show">显身</string>
+    <string name="action_click_through_on">开启穿透</string>
+    <string name="action_click_through_off">关闭穿透</string>
+    <string name="action_sleep">弯月睡眠</string>
+    <string name="action_wake">唤醒</string>
+    <string name="tile_label_visible">哥伦比娅 · 显示</string>
+    <string name="tile_label_hidden">哥伦比娅 · 隐身</string>
+    <string name="tile_label_start">唤醒哥伦比娅</string>
+    <string name="widget_description">哥伦比娅桌面小窝：出游与归巢联动、点击换姿与低电量关怀</string>
+</resources>

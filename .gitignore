@@ -1,5 +1,7 @@
-# Raw green-screen source videos (kept locally, not tracked in Git)
+# Raw green-screen source videos & uncropped frame sources (kept locally, not tracked in Git)
 assets/raw_videos/
+assets/menu_frame_raw.png
+android/assets_src/
 
 # Build & release artifacts
 dist/
