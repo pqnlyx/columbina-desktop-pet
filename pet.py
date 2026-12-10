@@ -332,10 +332,20 @@ HWND_NOTOPMOST = -2
 SWP_NOMOVE = 0x0002
 SWP_NOSIZE = 0x0001
 SWP_NOACTIVATE = 0x0010
+SWP_SHOWWINDOW = 0x0040
 MONITOR_DEFAULTTONEAREST = 2
 QUNS_BUSY = 2
 QUNS_RUNNING_D3D_FULL_SCREEN = 3
-DESKTOP_SHELL_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
+DESKTOP_SHELL_CLASSES = {
+    "Progman",
+    "WorkerW",
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+    "NotifyIconOverflowWindow",
+    "SHELLDLL_DefView",
+    "SysListView32",
+    "Windows.UI.Core.CoreWindow",
+}
 
 
 class MONITORINFO(ctypes.Structure):
@@ -1224,6 +1234,10 @@ class ColumbinaControlPanel(QWidget):
             return
         super().keyPressEvent(event)
 
+    def hideEvent(self, event) -> None:  # noqa: N802
+        super().hideEvent(event)
+        QTimer.singleShot(0, self._pet._reinforce_topmost)
+
     def _on_action_clicked(self, action: str) -> None:
         self.hide()
         self._pet._on_menu_select_action(action)
@@ -1460,17 +1474,15 @@ class ColumbinaPet(QWidget):
         self._apply_window_flags(initial=True)
 
     def _apply_window_flags(self, initial: bool = False) -> None:
-        flags = (
-            Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.NoDropShadowWindowHint
-            | Qt.WindowType.Tool
-        )
+        # Keep v1.0.0 main pet flags (do NOT add NoDropShadowWindowHint on main pet window)
+        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
         if self.always_on_top:
             flags |= Qt.WindowType.WindowStaysOnTopHint
         self.setWindowFlags(flags)
         if not initial:
             self.show()
             self.raise_()
+        QTimer.singleShot(0, self._reinforce_topmost)
 
     def _apply_scale(self) -> None:
         target_h = int(self.scale_presets[self.scale_key])
@@ -2268,7 +2280,7 @@ class ColumbinaPet(QWidget):
             if self._yielding_to_fullscreen:
                 self._apply_fullscreen_yield(False, 0)
 
-    def _set_window_zorder(self, hwnd_insert_after: int) -> None:
+    def _set_window_zorder(self, hwnd_insert_after: int, extra_flags: int = 0) -> None:
         hwnd = int(self.winId())
         if hwnd:
             ctypes.windll.user32.SetWindowPos(
@@ -2278,8 +2290,23 @@ class ColumbinaPet(QWidget):
                 0,
                 0,
                 0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | extra_flags,
             )
+
+    def _reinforce_topmost(self) -> None:
+        if self.always_on_top and not self._yielding_to_fullscreen:
+            self._set_window_zorder(HWND_TOPMOST, SWP_SHOWWINDOW)
+
+    @staticmethod
+    def _window_class_and_title(hwnd: int) -> tuple[str, str]:
+        if not hwnd:
+            return "", ""
+        user32 = ctypes.windll.user32
+        cls_buf = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(hwnd, cls_buf, 256)
+        title_buf = ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, title_buf, 256)
+        return cls_buf.value.strip(), title_buf.value.strip()
 
     def _detect_fullscreen_on_same_monitor(self) -> tuple[bool, int]:
         user32 = ctypes.windll.user32
@@ -2294,30 +2321,36 @@ class ColumbinaPet(QWidget):
 
         pet_mon = user32.MonitorFromWindow(pet_hwnd, MONITOR_DEFAULTTONEAREST)
         fg_hwnd = user32.GetForegroundWindow()
+        if not fg_hwnd or fg_hwnd in own_hwnds:
+            return False, 0
+
+        # Exclude all windows belonging to our own process (dialogs, quote editors, popups)
+        fg_pid = ctypes.c_ulong(0)
+        user32.GetWindowThreadProcessId(fg_hwnd, ctypes.byref(fg_pid))
+        if fg_pid.value == os.getpid():
+            return False, 0
+
+        if not user32.IsWindowVisible(fg_hwnd) or user32.IsIconic(fg_hwnd):
+            return False, 0
+
+        cls_name, title = self._window_class_and_title(fg_hwnd)
+        # Never yield to desktop, taskbar, shell overlays, or untitled/empty-class wallpaper hosts
+        if not cls_name or cls_name in DESKTOP_SHELL_CLASSES:
+            return False, 0
+
+        fg_mon = user32.MonitorFromWindow(fg_hwnd, MONITOR_DEFAULTTONEAREST)
+        if fg_mon != pet_mon:
+            return False, 0
 
         # 1. Exclusive fullscreen check (D3D / busy)
         qstate = ctypes.c_int(0)
         if shell32.SHQueryUserNotificationState(ctypes.byref(qstate)) == 0:
             if qstate.value in (QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN):
-                if fg_hwnd and fg_hwnd not in own_hwnds:
-                    if user32.MonitorFromWindow(fg_hwnd, MONITOR_DEFAULTTONEAREST) == pet_mon:
-                        return True, fg_hwnd
-                elif not fg_hwnd:
-                    return True, 0
+                if title or qstate.value == QUNS_RUNNING_D3D_FULL_SCREEN:
+                    return True, fg_hwnd
 
-        # 2. Borderless fullscreen game/video window on the same monitor
-        if not fg_hwnd or fg_hwnd in own_hwnds:
-            return False, 0
-        if not user32.IsWindowVisible(fg_hwnd) or user32.IsIconic(fg_hwnd):
-            return False, 0
-
-        cls_buf = ctypes.create_unicode_buffer(256)
-        user32.GetClassNameW(fg_hwnd, cls_buf, 256)
-        if cls_buf.value in DESKTOP_SHELL_CLASSES:
-            return False, 0
-
-        fg_mon = user32.MonitorFromWindow(fg_hwnd, MONITOR_DEFAULTTONEAREST)
-        if fg_mon != pet_mon:
+        # 2. Borderless fullscreen third-party app/game window (require non-empty title)
+        if not title:
             return False, 0
 
         win_rect = ctypes.wintypes.RECT()
@@ -2345,6 +2378,11 @@ class ColumbinaPet(QWidget):
             return
         if yielding:
             if not self._yielding_to_fullscreen or (fg_hwnd and fg_hwnd != self._last_yield_fg_hwnd):
+                cls_name, title = self._window_class_and_title(fg_hwnd)
+                print(
+                    f"[ColumbinaPet] fullscreen_yield=True hwnd={fg_hwnd} class={cls_name!r} title={title!r}",
+                    flush=True,
+                )
                 self._yielding_to_fullscreen = True
                 self._last_yield_fg_hwnd = fg_hwnd
                 self._set_window_zorder(HWND_NOTOPMOST)
@@ -2352,9 +2390,10 @@ class ColumbinaPet(QWidget):
                     self._set_window_zorder(fg_hwnd)
                 self._speech_bubble.hide_immediately()
         elif self._yielding_to_fullscreen:
+            print("[ColumbinaPet] fullscreen_yield=False -> restoring HWND_TOPMOST", flush=True)
             self._yielding_to_fullscreen = False
             self._last_yield_fg_hwnd = 0
-            self._set_window_zorder(HWND_TOPMOST)
+            self._reinforce_topmost()
 
     def _on_fullscreen_check_tick(self) -> None:
         if not self.always_on_top or not self.yield_to_fullscreen:
